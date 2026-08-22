@@ -19,6 +19,27 @@ services:
     networks:
       - app-network
 
+  aspire-apphost:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:latest
+    container_name: english-flashcard-aspire-apphost
+    restart: unless-stopped
+    environment:
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=${POSTGRES_USER:-flashcard_user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-flashcard_password}
+      - POSTGRES_DB=${POSTGRES_DB:-flashcard_db}
+      - ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS=true 
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "18888:18888"
+      - "4317:18889"  # OTLP gRPC Ingestion
+      - "4318:18890"  # OTLP HTTP Ingestion
+    networks:
+      - app-network
+
 networks:
   app-network:
     driver: bridge

@@ -28,6 +28,26 @@ cp .env.example .env
 docker compose up -d
 ```
 
+### Run database migrations
+
+After PostgreSQL is healthy, run the current Entity Framework Core migrations from the repository root:
+
+1. Install the EF Core command-line tool (if it is not already installed):
+
+   ```bash
+   dotnet tool install --global dotnet-ef --version 10.0.11
+   ```
+
+2. Apply the migrations:
+
+   ```bash
+   dotnet ef database update \
+     --project backend/src/EnglishFlashcard.Infrastructure/EnglishFlashcard.Infrastructure.csproj \
+     --startup-project backend/src/EnglishFlashcard.Api/EnglishFlashcard.Api.csproj
+   ```
+
+The command uses the `ConnectionStrings:FlashcardDb` setting in `backend/src/EnglishFlashcard.Api/appsettings.json`.
+
 ### Start the backend
 
 In a separate terminal:

@@ -7,11 +7,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.11">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.11" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\EnglishFlashcard.ServiceDefaults\EnglishFlashcard.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\EnglishFlashcard.Infrastructure\EnglishFlashcard.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

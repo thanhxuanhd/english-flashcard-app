@@ -21,4 +21,6 @@ public class Flashcard
     public ICollection<FlashcardTranslation> Translations { get; set; } = new List<FlashcardTranslation>();
 
     public ICollection<LearningPlanItem> LearningPlanItems { get; set; } = new List<LearningPlanItem>();
+
+    public ICollection<FlashcardNote> UserNotes { get; set; } = new List<FlashcardNote>();
 }

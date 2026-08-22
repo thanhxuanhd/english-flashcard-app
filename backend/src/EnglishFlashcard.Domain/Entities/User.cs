@@ -39,4 +39,9 @@ public class User
     /// Gets the learning plans owned by the user.
     /// </summary>
     public ICollection<LearningPlan> LearningPlans { get; set; } = new List<LearningPlan>();
+
+    /// <summary>
+    /// Gets the private flashcard notes authored by the user.
+    /// </summary>
+    public ICollection<FlashcardNote> FlashcardNotes { get; set; } = new List<FlashcardNote>();
 }

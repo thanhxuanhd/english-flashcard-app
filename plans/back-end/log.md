@@ -23,7 +23,6 @@
   - Credentials/DB name sourced from environment variables with local defaults; added `.env.example` documenting the expected variables.
   - File created only — image pull/`docker compose up` not run as part of this step.
 
-## 2026-08-22 (later)
 - Updated `plans/back-end/plan.md` (planning only, no code changes) to redesign the Flashcard domain model for multi-language support:
   - Replaced `Flashcard.BackText` with a new `FlashcardTranslation` entity (Id, FlashcardId, LanguageCode, Text, IsPrimary, CreatedAt, UpdatedAt), allowing 0..N language meanings (Vietnamese, Japanese, Chinese, etc.) per flashcard.
   - `LanguageCode` is a free-form ISO 639-1 string (no enum/lookup table) so new languages require no schema change.
@@ -35,3 +34,53 @@
 - Updated the domain entities to match the redesigned flashcard model:
   - Replaced `Flashcard.BackText` with nullable `Pronunciation` and a `Translations` navigation collection.
   - Added `FlashcardTranslation` with language code, translated text, primary-language flag, timestamps, and its flashcard relationship.
+
+- Updated `plans/back-end/plan.md` (planning only, no code changes) to add two new requirements: per-user flashcard notes and a quick add-to-learning-plan flow.
+  - **Domain Model**: added `FlashcardNote` entity (Id, FlashcardId, UserId, Text, CreatedAt, UpdatedAt) — a private, per-user note on a flashcard, distinct from and additive to the existing `Flashcard.Notes` (owner/author-level note). Users can create multiple notes over time per flashcard (history), so no uniqueness constraint on `(FlashcardId, UserId)`.
+  - **EF Core & PostgreSQL**: documented `DbSet<FlashcardNote>`, cascade delete from `Flashcard`, restrict/no-action delete from `User` (preserve history), a non-unique index on `FlashcardNote(FlashcardId, UserId)`, and a new **unique** index on `LearningPlanItem(LearningPlanId, FlashcardId)` to prevent duplicate plan assignments at the DB level.
+  - **API Endpoints**: added `Flashcard Notes` CRUD (`GET/POST/PUT/DELETE /api/flashcards/{id}/notes[/{noteId}]`, user-scoped) and a new `Flashcard Quick Add-to-Plan` endpoint (`POST /api/flashcards/{id}/add-to-plan`) that creates a `LearningPlanItem` for a single flashcard with duplicate-prevention, complementing the existing bulk `POST /api/learning-plans/{id}/items`.
+  - **Flow review**: added a "Flow Review: Study Mode Interactions" section describing how personal notes and quick add-to-plan fit into the existing study/review flow without changing the scheduling algorithm.
+  - No code implemented as part of this change — planning only, per user request.
+
+- Implemented EF Core `FlashcardDbContext` in `backend/src/EnglishFlashcard.Infrastructure/Persistence/FlashcardDbContext.cs` using the current domain entities under `EnglishFlashcard.Domain.Entities`.
+- Added `DbSet<T>` mappings for `User`, `Category`, `Flashcard`, `FlashcardTranslation`, `FlashcardNote`, `LearningPlan`, and `LearningPlanItem`.
+- Added Fluent API configuration for keys, required fields, max lengths, indexes, and relationships, including:
+  - Unique index on `FlashcardTranslation (FlashcardId, LanguageCode)`.
+  - Non-unique index on `FlashcardNote (FlashcardId, UserId)`.
+  - Unique index on `LearningPlanItem (LearningPlanId, FlashcardId)`.
+  - Cascade delete for `Category -> Flashcards`, `Flashcard -> Translations`, `Flashcard -> FlashcardNotes`, and `LearningPlan -> LearningPlanItems`.
+  - Restrict delete for `User -> Categories`, `User -> LearningPlans`, and `User -> FlashcardNotes`.
+- Updated `backend/src/EnglishFlashcard.Infrastructure/EnglishFlashcard.Infrastructure.csproj`:
+  - Added project reference to `EnglishFlashcard.Domain`.
+  - Added package references: `Microsoft.EntityFrameworkCore` and `Npgsql.EntityFrameworkCore.PostgreSQL`.
+
+- Refactored EF Core entity configuration out of `FlashcardDbContext.OnModelCreating` into dedicated configuration classes under `backend/src/EnglishFlashcard.Infrastructure/Persistence/Configurations/`.
+- Added one `IEntityTypeConfiguration<T>` file per entity:
+  - `UserConfiguration`
+  - `CategoryConfiguration`
+  - `FlashcardConfiguration`
+  - `FlashcardTranslationConfiguration`
+  - `FlashcardNoteConfiguration`
+  - `LearningPlanConfiguration`
+  - `LearningPlanItemConfiguration`
+- Updated `FlashcardDbContext` to apply mappings with `modelBuilder.ApplyConfigurationsFromAssembly(typeof(FlashcardDbContext).Assembly)`, keeping all previously defined keys, constraints, indexes, and relationship delete behaviors unchanged.
+
+- Wired `EnglishFlashcard.Api` to use Infrastructure EF Core:
+  - Added project reference from `EnglishFlashcard.Api` to `EnglishFlashcard.Infrastructure`.
+  - Registered `FlashcardDbContext` in `Program.cs` with `AddDbContext<FlashcardDbContext>(...)` and `UseNpgsql(...)`.
+  - Added explicit startup failure if `ConnectionStrings:FlashcardDb` is missing.
+- Added default `ConnectionStrings:FlashcardDb` to `backend/src/EnglishFlashcard.Api/appsettings.json` using `.env` PostgreSQL defaults:
+  - `Database=flashcard_db`
+  - `Username=flashcard_user`
+  - `Password=flashcard_password`
+
+- Added the initial EF Core migration in `backend/src/EnglishFlashcard.Infrastructure/Persistence/Migrations/`:
+  - `20260822134207_InitialCreate.cs`
+  - `20260822134207_InitialCreate.Designer.cs`
+  - `FlashcardDbContextModelSnapshot.cs`
+- To enable `dotnet ef` tooling from `EnglishFlashcard.Api` as startup project, added `Microsoft.EntityFrameworkCore.Design` package reference to `backend/src/EnglishFlashcard.Api/EnglishFlashcard.Api.csproj`.
+
+- Configured the API to export OpenTelemetry data to the local Aspire dashboard over OTLP gRPC at `http://localhost:4317`, matching the Docker Compose port mapping.
+- Set `OTEL_EXPORTER_OTLP_PROTOCOL` to `grpc` in `backend/src/EnglishFlashcard.Api/appsettings.json`.
+- Configured the shared Aspire OpenTelemetry setup to register `builder.Environment.ApplicationName` as the resource `service.name`.
+- This ensures API logs, metrics, and traces identify the service as `EnglishFlashcard.Api` instead of `unknown_service`.
