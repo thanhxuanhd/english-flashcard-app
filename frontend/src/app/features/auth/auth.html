@@ -1,0 +1,92 @@
+<main
+  class="app-main liquid-bg min-h-screen flex items-center justify-center p-margin-mobile md:p-margin-desktop text-text-on-glass font-body-md selection:bg-primary-container selection:text-on-primary-container">
+  <div
+    class="w-full max-w-105">
+    <div class="bg-white/60 backdrop-blur-xl rounded-3xl shadow-[0_8px_32px_0_rgba(30,0,169,0.1)] p-lg md:p-xl border border-white/50 relative overflow-hidden transition-all duration-300 m-auto">
+      <div class="text-center mb-lg">
+        <div class="flex items-center justify-center gap-2 mb-sm">
+          <span aria-hidden="true" class="material-symbols-outlined text-primary text-3xl drop-shadow-sm"
+            data-icon="translate">translate</span>
+          <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight drop-shadow-sm">
+            Flashcard App
+          </h1>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-900 text-center mb-1">
+          {{ mode() === 'login' ? 'Welcome back' : 'Ready to study?' }}
+        </h1>
+        <p class="text-sm text-gray-500 text-center mb-6">
+          {{ mode() === 'login' ? 'Log in to continue studying' : 'Start building your flashcard decks' }}
+        </p>
+      </div>
+
+      <div class="relative">
+        <!-- Login Form -->
+        @if (mode() === 'login') {
+        <form class="flex flex-col gap-md transition-opacity duration-300 opacity-100 block" id="login-form">
+          <div class="space-y-sm">
+            <label class="font-label-sm text-label-sm text-text-on-glass block" for="login-email">Email address</label>
+            <input
+              class="w-full bg-white/40 backdrop-blur-md border border-white/60 rounded-lg px-4 py-3 font-body-md text-body-md text-text-on-glass placeholder:text-text-on-glass/50 focus:bg-white/70 focus:border-white focus:ring-2 focus:ring-white/50 transition-all outline-none shadow-[inset_0_1px_4px_rgba(0,0,0,0.02)]"
+              id="login-email" name="email" placeholder="you@example.com" required="" type="email" />
+          </div>
+          <div class="space-y-sm">
+            <div class="flex items-center justify-between">
+              <label class="font-label-sm text-label-sm text-text-on-glass block" for="login-password">Password</label>
+              <a class="font-label-sm text-label-sm text-primary hover:text-primary-container transition-colors drop-shadow-sm"
+                href="#">Forgot?</a>
+            </div>
+            <input
+              class="w-full bg-white/40 backdrop-blur-md border border-white/60 rounded-lg px-4 py-3 font-body-md text-body-md text-text-on-glass placeholder:text-text-on-glass/50 focus:bg-white/70 focus:border-white focus:ring-2 focus:ring-white/50 transition-all outline-none shadow-[inset_0_1px_4px_rgba(0,0,0,0.02)]"
+              id="login-password" name="password" placeholder="••••••••" required="" type="password" />
+          </div>
+          <button
+            class="w-full bg-primary/90 backdrop-blur-md text-white hover:bg-primary border border-primary/20 rounded-lg py-3 mt-sm font-label-md text-label-md transition-all shadow-[0_4px_12px_rgba(30,0,169,0.2)] hover:shadow-[0_6px_16px_rgba(30,0,169,0.3)] active:scale-[0.98] flex items-center justify-center gap-2"
+            type="submit">
+            Login
+          </button>
+        </form>
+        } @else {
+        <form class="flex flex-col gap-md transition-opacity duration-300 opacity-100 block" id="register-form">
+          <div class="space-y-sm">
+            <label class="font-label-sm text-label-sm text-text-on-glass block" for="reg-name">Full Name</label>
+            <input
+              class="w-full bg-white/40 backdrop-blur-md border border-white/60 rounded-lg px-4 py-3 font-body-md text-body-md text-text-on-glass placeholder:text-text-on-glass/50 focus:bg-white/70 focus:border-white focus:ring-2 focus:ring-white/50 transition-all outline-none shadow-[inset_0_1px_4px_rgba(0,0,0,0.02)]"
+              id="reg-name" name="name" placeholder="Jane Doe" required="" type="text" />
+          </div>
+          <div class="space-y-sm">
+            <label class="font-label-sm text-label-sm text-text-on-glass block" for="reg-email">Email address</label>
+            <input
+              class="w-full bg-white/40 backdrop-blur-md border border-white/60 rounded-lg px-4 py-3 font-body-md text-body-md text-text-on-glass placeholder:text-text-on-glass/50 focus:bg-white/70 focus:border-white focus:ring-2 focus:ring-white/50 transition-all outline-none shadow-[inset_0_1px_4px_rgba(0,0,0,0.02)]"
+              id="reg-email" name="email" placeholder="you@example.com" required="" type="email" />
+          </div>
+          <div class="space-y-sm">
+            <label class="font-label-sm text-label-sm text-text-on-glass block" for="reg-password">Password</label>
+            <input
+              class="w-full bg-white/40 backdrop-blur-md border border-white/60 rounded-lg px-4 py-3 font-body-md text-body-md text-text-on-glass placeholder:text-text-on-glass/50 focus:bg-white/70 focus:border-white focus:ring-2 focus:ring-white/50 transition-all outline-none shadow-[inset_0_1px_4px_rgba(0,0,0,0.02)]"
+              id="reg-password" name="password" placeholder="Create a strong password" required="" type="password" />
+          </div>
+          <button
+            class="w-full bg-primary/90 backdrop-blur-md text-white hover:bg-primary border border-primary/20 rounded-lg py-3 mt-sm font-label-md text-label-md transition-all shadow-[0_4px_12px_rgba(30,0,169,0.2)] hover:shadow-[0_6px_16px_rgba(30,0,169,0.3)] active:scale-[0.98]"
+            type="submit">
+            Create Account
+          </button>
+        </form>
+        }
+
+        <p class="text-sm text-center text-gray-500 mt-6">
+          @if (mode() === 'login') {
+          Don't have an account?
+          <button type="button" (click)="toggleMode()" class="text-indigo-600 font-medium hover:underline">
+            Sign up
+          </button>
+          } @else {
+          Already have an account?
+          <button type="button" (click)="toggleMode()" class="text-indigo-600 font-medium hover:underline">
+            Log in
+          </button>
+          }
+        </p>
+      </div>
+    </div>
+  </div>
+</main>

@@ -1,0 +1,45 @@
+<div class="py-8 px-margin-mobile md:px-margin-desktop max-w-[1440px] mx-auto">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Categories</h1>
+      <p class="text-sm text-gray-500 mt-1">Organize your flashcards into decks.</p>
+    </div>
+    <button type="button" (click)="createCategory()"
+      class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 transition shadow-sm">
+      <span class="text-lg leading-none">+</span> Create Category
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+    @for (category of categories(); track category.id) {
+    <div
+      class="bg-glass-surface/40 backdrop-blur-lg border border-glass-border rounded-2xl p-lg shadow-sm hover:shadow-lg hover:border-bg-indigo/50 transition-all group flex flex-col justify-between h-full min-h-[200px]">
+      <div>
+        <div class="flex justify-between items-start mb-4">
+          <div
+            class="w-12 h-12 bg-white/50 rounded-xl flex items-center justify-center text-bg-indigo backdrop-blur-sm border border-white/60">
+            <span class="material-symbols-outlined text-2xl"
+              style="font-variation-settings: 'FILL' 1;">flight_takeoff</span>
+          </div>
+        </div>
+        <h2 class="font-headline-md text-headline-md text-text-on-glass mb-2">{{ category.name }}</h2>
+        <p class="font-body-sm text-body-sm text-text-on-glass/70 line-clamp-2">{{ category.description }}</p>
+      </div>
+      <div class="mt-6 flex items-center justify-between">
+        <span
+          class="bg-white/50 text-text-on-glass px-3 py-1 rounded-md font-label-sm text-label-sm border border-glass-border">{{
+          category.cardCount }} cards</span>
+        <button
+          class="text-bg-indigo font-label-sm text-label-sm hover:underline flex items-center gap-1 font-semibold">
+          Study Now <span class="material-symbols-outlined text-[16px]"
+            style="font-variation-settings: 'FILL' 0;">arrow_forward</span>
+        </button>
+      </div>
+    </div>
+    }
+  </div>
+
+  @if (categories().length === 0) {
+  <p class="text-center text-gray-500 mt-16">No categories yet. Create your first one!</p>
+  }
+</div>

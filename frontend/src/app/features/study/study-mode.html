@@ -1,0 +1,226 @@
+<div
+    class="flex-1 flex flex-col items-center pt-24 pb-margin-mobile px-margin-mobile w-full max-w-[640px] mx-auto z-10 relative">
+
+    <div
+        class="w-full mb-8 p-4 bg-white/40 backdrop-blur-md border border-white/50 rounded-2xl shadow-[0_4px_30px_rgba(0,0,0,0.05)]">
+        <div class="flex items-center justify-between text-sm text-gray-600 mb-1.5">
+            <span>{{ cardsLeft() }} cards left</span>
+            <span class="flex items-center gap-3">
+                <span class="text-green-600 font-medium">✓ {{ correctCount() }}</span>
+                <span class="text-red-500 font-medium">✕ {{ incorrectCount() }}</span>
+            </span>
+        </div>
+        <div class="h-2 w-full bg-gray-200 rounded-full overflow-hidden">
+            <div class="h-full bg-indigo-500 rounded-full transition-all" [style.width.%]="progressPercent()"></div>
+        </div>
+        <div class="flex justify-between items-end mb-2">
+            <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Session
+                Progress</span>
+            <div class="flex gap-4 font-body-sm text-body-sm text-on-surface-variant">
+                <span class="flex items-center gap-1"><span
+                        class="w-2 h-2 rounded-full bg-error shadow-[0_0_8px_rgba(186,26,26,0.5)]"></span>
+                    {{ incorrectCount() }}</span>
+                <span class="flex items-center gap-1"><span
+                        class="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_rgba(0,108,73,0.5)]"></span>
+                    {{ correctCount() }}</span>
+                <span class="">{{ cardsLeft() }}</span>
+            </div>
+        </div>
+        <div class="h-2 w-full bg-white/30 rounded-full overflow-hidden flex border border-white/20 inset-shadow">
+            <div class="h-full bg-secondary/80 backdrop-blur-sm transition-all duration-500 ease-out shadow-[0_0_10px_rgba(0,108,73,0.5)]"
+                [style.width.%]="progressPercent()"></div>
+            <div class="h-full bg-error/80 backdrop-blur-sm transition-all duration-500 ease-out shadow-[0_0_10px_rgba(186,26,26,0.5)]"
+                [style.width.%]="progressPercent()"></div>
+        </div>
+    </div>
+    <!-- Flashcard Container -->
+    <div class="relative w-full aspect-[4/3] max-h-[400px] perspective-1000 mb-8 cursor-pointer group"
+        [class.flipped]="isFlipped()" [style.transform]="isFlipped() ? 'rotateY(180deg)' : 'rotateY(0deg)'"
+        (click)="toggleFlip()">
+        <div
+            class="flashcard w-full h-full relative transform-style-3d transition-shadow duration-300 rounded-2xl glass-panel">
+            <!-- Front of Card -->
+            <div
+                class="absolute inset-0 backface-hidden flex flex-col items-center justify-center p-xl rounded-2xl z-10">
+                <span
+                    class="bg-white/40 backdrop-blur-md text-on-surface-variant font-label-sm text-label-sm px-3 py-1 rounded-md mb-6 absolute top-xl border border-white/50 shadow-sm">Noun</span>
+                <h2 class="font-display text-display text-text-on-glass text-center mb-4">
+                    {{ currentCard().front }}</h2>
+                <div class="absolute inset-0 [backface-visibility:hidden] rounded-2xl shadow-lg bg-indigo-600 text-white flex flex-col items-center justify-center px-6 text-center"
+                    style="transform: rotateY(180deg);">
+                    <p class="text-xs uppercase tracking-wide text-indigo-200 mb-2">Translation</p>
+                    <p class="text-3xl font-bold">{{ currentCard().translation }}</p>
+                    <p class="text-sm text-indigo-100 mt-3">{{ currentCard().pronunciation }}</p>
+                </div>
+                <div
+                    class="absolute bottom-xl flex items-center justify-center w-full gap-2 text-on-surface-variant opacity-60 group-hover:opacity-100 transition-opacity">
+                    <span class="material-symbols-outlined text-lg" data-icon="touch_app">touch_app</span>
+                    <span class="font-body-sm text-body-sm">Tap to flip</span>
+                </div>
+            </div>
+            <!-- Back of Card -->
+            <div
+                class="absolute inset-0 backface-hidden rotate-y-180 flex flex-col items-center justify-center p-xl rounded-2xl">
+                <div class="flex flex-col items-center gap-4 w-full">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="font-headline-lg text-headline-lg text-text-on-glass">pərˈsistəns</span>
+                        <button aria-label="Play pronunciation"
+                            class="p-2 rounded-full bg-white/40 backdrop-blur-md border border-white/50 text-primary hover:bg-white/60 transition-colors shadow-sm"
+                            onclick="event.stopPropagation();">
+                            <span class="material-symbols-outlined" data-icon="volume_up"
+                                data-weight="fill">volume_up</span>
+                        </button>
+                    </div>
+                    <div class="w-full h-px bg-white/50 my-2"></div>
+                    <p class="font-body-lg text-body-lg text-text-on-glass text-center">
+                        Tenacity, staying power</p>
+                    <div
+                        class="mt-4 p-4 bg-white/20 backdrop-blur-md border border-white/30 rounded-xl w-full text-center shadow-inner">
+                        <p class="font-body-sm text-body-sm text-on-surface-variant italic">
+                            "Her persistence in studying paid off when she aced the
+                            exam."</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Action Buttons (Unknown / Known) -->
+    <div class="flex w-full gap-4 mb-8">
+        <button
+            class="flex-1 flex flex-col items-center justify-center py-4 px-6 rounded-xl bg-error/10 border border-error/30 backdrop-blur-md text-error hover:bg-error/20 hover:border-error/50 hover:shadow-[0_0_20px_rgba(186,26,26,0.2)] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-error focus:ring-offset-2">
+            <span class="material-symbols-outlined mb-1 text-2xl" data-icon="close">close</span>
+            <span class="font-label-md text-label-md uppercase tracking-wider">Unknown</span>
+        </button>
+        <button
+            class="flex-1 flex flex-col items-center justify-center py-4 px-6 rounded-xl bg-secondary/10 border border-secondary/30 backdrop-blur-md text-secondary hover:bg-secondary/20 hover:border-secondary/50 hover:shadow-[0_0_20px_rgba(0,108,73,0.2)] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2">
+            <span class="material-symbols-outlined mb-1 text-2xl" data-icon="check">check</span>
+            <span class="font-label-md text-label-md uppercase tracking-wider">Known</span>
+        </button>
+    </div>
+    <!-- Secondary Actions (Notes & Learning Plan) -->
+    <div class="w-full flex flex-col gap-4">
+        <!-- Personal Notes Collapsible -->
+        <details
+            class="w-full group bg-white/40 backdrop-blur-lg rounded-xl border border-white/50 shadow-[0_4px_30px_rgba(0,0,0,0.05)] overflow-hidden">
+            <summary
+                class="flex items-center justify-between p-4 cursor-pointer list-none font-label-md text-label-md text-on-surface select-none hover:bg-white/20 transition-colors">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-outline" data-icon="edit_note">edit_note</span>
+                    Personal Notes
+                </div>
+                <span class="material-symbols-outlined text-outline transition-transform group-open:rotate-180"
+                    data-icon="expand_more">expand_more</span>
+            </summary>
+            <div class="p-4 pt-0 border-t border-white/30">
+                <textarea
+                    class="w-full mt-4 bg-white/30 backdrop-blur-sm border border-white/50 rounded-lg p-3 font-body-sm text-body-sm text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus:ring-opacity-50 transition-all resize-none min-h-[100px] placeholder-on-surface-variant/70 shadow-inner"
+                    placeholder="Add your personal mnemonics or notes here..."></textarea>
+                <div class="flex justify-end mt-2">
+                    <button
+                        class="px-4 py-2 bg-primary/20 backdrop-blur-md border border-primary/30 text-primary font-label-sm text-label-sm rounded-lg hover:bg-primary/30 transition-colors shadow-sm">Save
+                        Note</button>
+                </div>
+            </div>
+        </details>
+        <!-- Add to Learning Plan Dropdown -->
+        <div class="relative w-full">
+            <button
+                class="w-full flex items-center justify-between p-4 bg-white/40 backdrop-blur-lg rounded-xl border border-white/50 shadow-[0_4px_30px_rgba(0,0,0,0.05)] font-label-md text-label-md text-on-surface hover:bg-white/20 transition-colors focus:outline-none focus:border-primary"
+                onclick="this.nextElementSibling.classList.toggle('hidden')">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-outline" data-icon="playlist_add">playlist_add</span>
+                    Add to Learning Plan
+                </div>
+                <span class="material-symbols-outlined text-outline" data-icon="arrow_drop_down">arrow_drop_down</span>
+            </button>
+            <div
+                class="hidden absolute top-full left-0 w-full mt-2 bg-white/60 backdrop-blur-xl border border-white/50 rounded-xl shadow-[0_8px_32px_rgba(0,0,0,0.1)] z-20 overflow-hidden">
+                <ul class="py-2">
+                    <li class=""><button
+                            class="w-full text-left px-4 py-3 font-body-sm text-body-sm text-on-surface hover:bg-white/40 transition-colors flex items-center gap-3">
+                            <span class="w-3 h-3 rounded-full bg-primary shadow-[0_0_5px_rgba(30,0,169,0.5)]"></span>
+                            Core Vocabulary
+                        </button></li>
+                    <li class=""><button
+                            class="w-full text-left px-4 py-3 font-body-sm text-body-sm text-on-surface hover:bg-white/40 transition-colors flex items-center gap-3">
+                            <span class="w-3 h-3 rounded-full bg-secondary shadow-[0_0_5px_rgba(0,108,73,0.5)]"></span>
+                            Upcoming Exam Prep
+                        </button></li>
+                    <li class="border-t border-white/40 mt-1 pt-1">
+                        <button
+                            class="w-full text-left px-4 py-3 font-label-sm text-label-sm text-primary hover:bg-white/40 transition-colors flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm" data-icon="add">add</span> Create New Plan
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Card Flip Animation Styles */
+    .perspective-1000 {
+        perspective: 1000px;
+    }
+
+    .transform-style-3d {
+        transform-style: preserve-3d;
+    }
+
+    .backface-hidden {
+        backface-visibility: hidden;
+    }
+
+    .rotate-y-180 {
+        transform: rotateY(180deg);
+    }
+
+    .flashcard {
+        transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .flashcard.flipped {
+        transform: rotateY(180deg);
+    }
+
+    /* Glassmorphism utilities */
+    .glass-panel {
+        background: rgba(255, 255, 255, 0.35);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.3), 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+    }
+
+    /* Animated Blob Background */
+    @keyframes blob {
+        0% {
+            transform: translate(0px, 0px) scale(1);
+        }
+
+        33% {
+            transform: translate(30px, -50px) scale(1.1);
+        }
+
+        66% {
+            transform: translate(-20px, 20px) scale(0.9);
+        }
+
+        100% {
+            transform: translate(0px, 0px) scale(1);
+        }
+    }
+
+    .animate-blob {
+        animation: blob 10s infinite;
+    }
+
+    .animation-delay-2000 {
+        animation-delay: 2s;
+    }
+
+    .animation-delay-4000 {
+        animation-delay: 4s;
+    }
+</style>

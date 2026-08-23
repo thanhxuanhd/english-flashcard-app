@@ -6,3 +6,17 @@
 - Scaffolded the initial Angular app under `frontend/` (standalone components, Angular ~22.1, routing enabled, no NgModules).
 - Tailwind CSS pre-wired via `@tailwindcss/postcss`/`tailwindcss` dev dependencies and `.postcssrc.json`, per the plan's styling conventions.
 - No feature code (auth, categories, flashcards, study, learning plans) implemented yet — this is only the base Angular CLI scaffold; dependency install/build not run as part of this step.
+
+## 2026-08-23
+- Added 7 standalone preview components under `frontend/src/app/features/`, each with inline Tailwind-styled templates and realistic mock data (no HTTP calls/services yet):
+  - `features/auth/auth.ts` — `AuthComponent` (login/register card, reactive forms, mock JWT, toggle link).
+  - `features/categories/category-list.ts` — `CategoryListComponent` (responsive grid, create/edit/delete).
+  - `features/flashcards/flashcard-list.ts` — `FlashcardListComponent` (table/card list, edit/delete, add).
+  - `features/flashcards/flashcard-form.ts` — `FlashcardFormComponent` (reactive form + `FormArray` translations).
+  - `features/study/study-mode.ts` — `StudyModeComponent` (mobile-first 3D flip card, progress bar, Known/Unknown buttons, notes panel, Add to Learning Plan dropdown).
+  - `features/learning-plans/learning-plan-list.ts` — `LearningPlanListComponent` (grid, progress bar, create).
+  - `features/learning-plans/learning-plan-detail.ts` — `LearningPlanDetailComponent` (header stats, status badges, next-review dates, Add Flashcards).
+- Wired all 7 components into `frontend/src/app/app.routes.ts` via lazy `loadComponent` routes, with a default redirect to `/categories`.
+- Introduced a shared feature layout component at `frontend/src/app/shared/layouts/feature-layout.ts` that applies `app-header` and `app-footer` once for all non-auth feature routes.
+- Refactored routing in `frontend/src/app/app.routes.ts` so `auth` is excluded from the shared header/footer layout, while categories/flashcards/study/learning-plans are routed as children under the layout.
+- Simplified `frontend/src/app/app.html` to a root `router-outlet` and moved auth-specific centered page shell classes into `frontend/src/app/features/auth/auth.html` so auth keeps its dedicated layout without duplicating shared feature shell code.

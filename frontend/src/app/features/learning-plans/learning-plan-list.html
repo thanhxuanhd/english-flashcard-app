@@ -1,0 +1,82 @@
+<div class="min-h-screen px-4 py-8 sm:px-8">
+    <div class="max-w-6xl mx-auto">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-xl gap-md">
+            <div>
+                <h2 class="font-headline-lg text-headline-lg">Your Learning Plans</h2>
+                <p class="font-body-md text-body-md text-gray-500 mt-xs">Stay on track with your study
+                    goals.</p>
+            </div>
+            <button
+                class="glass-panel hover:bg-white/20 transition-colors px-lg py-sm rounded-lg font-label-md text-label-md flex items-center gap-xs shadow-md border border-white/30">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">add</span>
+                Create Plan
+            </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            @for (plan of plans(); track plan.id) {
+            <div
+                class="glass-panel rounded-2xl p-xl group cursor-pointer relative overflow-hidden transition-all duration-300 hover:bg-white/20">
+                <div
+                    class="absolute top-0 right-0 w-32 h-32 bg-bg-blue rounded-bl-full opacity-20 -z-10 group-hover:scale-110 transition-transform blur-2xl">
+                </div>
+                <div class="flex justify-between items-start mb-lg relative z-10">
+                    <div>
+                        <span
+                            class="inline-block text-gray-500 px-sm py-xs rounded-md font-label-sm text-label-sm mb-sm border border-white/20">{{
+                            plan.name }}</span>
+                        <h3 class="font-headline-md text-headline-md">{{ plan.name }}</h3>
+                    </div>
+                    <span
+                        class="material-symbols-outlined text-bg-blue group-hover:translate-x-1 transition-transform drop-shadow-[0_0_8px_rgba(59,130,246,0.8)]">arrow_forward</span>
+                </div>
+                <div class="flex items-center gap-xs font-body-sm text-body-sm text-gray-500 mb-xl relative z-10">
+                    <span class="material-symbols-outlined text-gray-500" style="font-size: 18px;">calendar_month</span>
+                    {{ plan.startDate }} – {{ plan.endDate }}
+                </div>
+                <div class="relative z-10">
+
+                    <div class="flex justify-between font-label-sm text-label-sm mb-xs">
+                        <span class="text-gray-500">Progress</span>
+                        <span class="font-bold drop-shadow-[0_0_8px_rgba(59,130,246,0.8)]"
+                            [class.text-green-500]="plan.progressPercent === 100"
+                            [class.text-red-500]="plan.progressPercent < 30"
+                            [class.text-indigo-500]="plan.progressPercent < 100">{{plan.progressPercent }}%</span>
+                    </div>
+                    <div class="h-2 w-full bg-gray-200 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full transition-all"
+                            [class.bg-green-500]="plan.progressPercent === 100"
+                            [class.bg-indigo-500]="plan.progressPercent < 100" [style.width.%]="plan.progressPercent">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            }
+        </div>
+
+        @if (plans().length === 0) {
+        <p class="text-center text-gray-500 mt-16">No learning plans yet. Create your first one!</p>
+        }
+    </div>
+</div>
+
+<style>
+    .glass-panel {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    .neon-primary {
+        box-shadow: 0 0 10px #3b82f6, 0 0 20px #3b82f6;
+    }
+
+    .neon-secondary {
+        box-shadow: 0 0 10px #9af2c5, 0 0 20px #9af2c5;
+    }
+
+    .neon-tertiary {
+        box-shadow: 0 0 10px #ffb5a0, 0 0 20px #ffb5a0;
+    }
+</style>
