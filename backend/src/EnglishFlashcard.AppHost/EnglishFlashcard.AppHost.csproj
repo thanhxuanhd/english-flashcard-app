@@ -9,4 +9,12 @@
     <UserSecretsId>4fd868bc-5c15-4dee-8e02-8183387ae917</UserSecretsId>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="13.5.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EnglishFlashcard.Api\EnglishFlashcard.Api.csproj" />
+  </ItemGroup>
+
 </Project>

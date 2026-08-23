@@ -50,7 +50,7 @@ Stand up the ASP .NET Core (.NET 10) API, backed by EF Core + PostgreSQL, orches
 ## Authentication
 - JWT bearer authentication; single `user` role (no role hierarchy for MVP).
 - Endpoints: `POST /api/auth/register`, `POST /api/auth/login` (issues JWT + refresh token or short-lived JWT for MVP simplicity).
-- Password hashing via `ASP.NET Core Identity` password hasher (or `BCrypt.Net`) — avoid storing plaintext.
+- Password hashing via `ASP.NET Core Identity` password hasher — avoid storing plaintext.
 - `[Authorize]` on all Category/Flashcard/LearningPlan endpoints; resources scoped to the authenticated user (`OwnerUserId`).
 
 ## API Endpoints (CRUD)

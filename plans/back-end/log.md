@@ -84,3 +84,15 @@
 - Set `OTEL_EXPORTER_OTLP_PROTOCOL` to `grpc` in `backend/src/EnglishFlashcard.Api/appsettings.json`.
 - Configured the shared Aspire OpenTelemetry setup to register `builder.Environment.ApplicationName` as the resource `service.name`.
 - This ensures API logs, metrics, and traces identify the service as `EnglishFlashcard.Api` instead of `unknown_service`.
+
+## 2026-08-23
+- Started API implementation with a service-layer boundary: controllers depend on `IAuthService`, `ICategoryService`, and `IFlashcardService`; EF Core access remains inside service implementations.
+- Added JWT bearer authentication configuration, Identity password hashing, registration/login endpoints, authenticated-user claims, and development JWT settings.
+- Added user-scoped Category CRUD endpoints and Flashcard CRUD endpoints with multi-language translation request/response models and duplicate-language validation.
+- API project builds successfully; learning plans, study/review, quick add-to-plan, and private-note endpoints remain to be implemented.
+- Added private flashcard-note service/controller CRUD with authenticated-user and flashcard scoping; note creation remains append-only.
+- Added user-scoped Learning Plan CRUD through `ILearningPlanService`; bulk items, quick add-to-plan, and study/review endpoints remain to be implemented.
+- Added learning-plan item quick-add and study next/review-result service/controller endpoints, plus Aspire AppHost PostgreSQL/API resource wiring.
+- Split the API service abstractions into one interface file per service under `backend/src/EnglishFlashcard.Api/Interfaces/`.
+- Updated API service implementations to use explicit variable types and braces for conditional logic; API build remains successful.
+- Applied the same explicit-type and braced-conditional style to all API controllers.
