@@ -1,0 +1,75 @@
+<div class="max-w-[1024px] mx-auto px-margin-mobile md:px-margin-desktop py-xl">
+    <div
+        class="max-w-2xl mx-auto bg-glass-surface/40 backdrop-blur-lg border border-glass-border rounded-2xl p-lg md:p-xl shadow-[0_8px_32px_0_rgba(31,38,135,0.07)]">
+        <div class="mb-lg">
+            <h1 class="font-display text-display text-text-on-glass">Add Flashcard</h1>
+            <p class="font-body-md text-body-md text-text-on-glass/70 mt-xs">
+                Fill in the details below and add one or more translations.
+            </p>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-md">
+            <div>
+                <label class="block font-label-md text-label-md text-text-on-glass mb-xs">Front text</label>
+                <input type="text" formControlName="front" placeholder="e.g. to run"
+                    class="block w-full p-sm font-body-md text-body-md text-text-on-glass bg-white/30 border border-glass-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary placeholder-text-on-glass/50 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)]" />
+            </div>
+
+            <div>
+                <label class="block font-label-md text-label-md text-text-on-glass mb-xs">Pronunciation</label>
+                <input type="text" formControlName="pronunciation" placeholder="e.g. /rʌn/"
+                    class="block w-full p-sm font-body-md text-body-md text-text-on-glass bg-white/30 border border-glass-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary placeholder-text-on-glass/50 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)]" />
+            </div>
+
+            <div>
+                <label class="block font-label-md text-label-md text-text-on-glass mb-xs">Notes</label>
+                <textarea formControlName="notes" rows="3" placeholder="Usage notes, example sentences, etc."
+                    class="block w-full p-sm font-body-md text-body-md text-text-on-glass bg-white/30 border border-glass-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary placeholder-text-on-glass/50 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] resize-none"></textarea>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between gap-sm mb-sm">
+                    <label class="block font-label-md text-label-md text-text-on-glass">Translations</label>
+                    <button type="button" (click)="addTranslation()"
+                        class="inline-flex items-center gap-xs font-label-md text-label-md text-primary hover:text-primary-container transition-colors">
+                        <span class="material-symbols-outlined text-[20px]">add</span>
+                        Add Translation
+                    </button>
+                </div>
+
+                <div formArrayName="translations" class="space-y-3">
+                    @for (group of translations.controls; track group; let i = $index) {
+                    <div [formGroupName]="i"
+                        class="flex flex-col sm:flex-row sm:items-start gap-sm bg-white/20 border border-white/30 rounded-lg p-sm">
+                        <input type="text" formControlName="languageCode" placeholder="es" maxlength="5"
+                            class="w-full sm:w-16 rounded-lg border border-glass-border bg-white/30 px-sm py-sm font-body-sm text-body-sm text-text-on-glass text-center focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary placeholder-text-on-glass/50" />
+                        <input type="text" formControlName="text" placeholder="Translation text"
+                            class="w-full flex-1 rounded-lg border border-glass-border bg-white/30 px-sm py-sm font-body-sm text-body-sm text-text-on-glass focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary placeholder-text-on-glass/50" />
+                        <label
+                            class="flex items-center gap-xs px-xs py-sm font-body-sm text-body-sm text-text-on-glass/70 whitespace-nowrap">
+                            <input type="radio" name="primaryTranslation" [checked]="group.value.isPrimary"
+                                (change)="setPrimary(i)" class="h-4 w-4 accent-primary focus:ring-primary" />
+                            Primary
+                        </label>
+                        <button type="button" (click)="removeTranslation(i)" [disabled]="translations.length === 1"
+                            class="rounded-lg border border-error/30 text-error font-label-sm text-label-sm px-sm py-sm hover:bg-error-container/50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                            Remove
+                        </button>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-sm pt-sm">
+                <button type="submit"
+                    class="flex-1 inline-flex items-center justify-center bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md px-md py-sm rounded-lg transition-colors shadow-sm">
+                    Save Flashcard
+                </button>
+                <button type="button"
+                    class="flex-1 inline-flex items-center justify-center bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/40 text-text-on-glass font-label-md text-label-md px-md py-sm rounded-lg transition-all shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)]">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

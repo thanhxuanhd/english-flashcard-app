@@ -1,5 +1,9 @@
 # Front-End Change Log
 
+## 2026-08-24
+- Restyled `features/flashcards/flashcard-form.ts` and `features/learning-plans/learning-plan-detail.html` to use the glass surfaces, design tokens, responsive spacing, typography, and Material Symbol treatment established by `features/flashcards/flashcard-list.html`.
+- Preserved all existing form fields, Angular bindings, validation, signals, status logic, and actions; the change is visual only.
+
 ## 2026-08-22
 - Created initial front-end plan (`plans/front-end/plan.md`) covering Angular app structure, auth UI/guards, category & flashcard management UI, study/review mode UI, and learning plan UI, wired to the back-end API.
 - No implementation performed yet — planning only, as part of the 3-day build-out plan (Day 2 scope).

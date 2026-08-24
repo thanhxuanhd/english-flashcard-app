@@ -1,5 +1,5 @@
 <div class="min-h-screen px-4 py-8 sm:px-8">
-    <div class="max-w-6xl mx-auto">
+    <div class="max-w-[1440px] mx-auto">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-xl gap-md">
             <div>
                 <h2 class="font-headline-lg text-headline-lg">Your Learning Plans</h2>
@@ -15,7 +15,8 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             @for (plan of plans(); track plan.id) {
             <div
-                class="glass-panel rounded-2xl p-xl group cursor-pointer relative overflow-hidden transition-all duration-300 hover:bg-white/20">
+                class="bg-glass-surface/40 backdrop-blur-lg border border-glass-border shadow-sm hover:shadow-lg hover:border-bg-indigo/50 
+                    rounded-2xl p-xl group cursor-pointer relative overflow-hidden transition-all duration-300 hover:bg-white/20">
                 <div
                     class="absolute top-0 right-0 w-32 h-32 bg-bg-blue rounded-bl-full opacity-20 -z-10 group-hover:scale-110 transition-transform blur-2xl">
                 </div>
@@ -58,25 +59,3 @@
         }
     </div>
 </div>
-
-<style>
-    .glass-panel {
-        background: rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
-    }
-
-    .neon-primary {
-        box-shadow: 0 0 10px #3b82f6, 0 0 20px #3b82f6;
-    }
-
-    .neon-secondary {
-        box-shadow: 0 0 10px #9af2c5, 0 0 20px #9af2c5;
-    }
-
-    .neon-tertiary {
-        box-shadow: 0 0 10px #ffb5a0, 0 0 20px #ffb5a0;
-    }
-</style>
