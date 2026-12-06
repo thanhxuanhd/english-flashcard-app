@@ -1,5 +1,16 @@
 # Back-End Change Log
 
+## 2026-11-30
+- Switched the planned backend service-test framework from xUnit to NUnit (`AGENTS.md`, `plans/back-end/plan.md`).
+- Planned backend service tests (NUnit + Testcontainers PostgreSQL) in `plans/back-end/plan.md`, and added a Testing section to `AGENTS.md`. Planning only, no code yet.
+- Shortened `AGENTS.md` to the main idea, the highlighted tech stack and the key rules.
+- Upgraded the backend to .NET 11. Added `backend/Directory.Build.props` (TargetFramework `net11.0`, LangVersion, Nullable, ImplicitUsings) and removed those properties from every csproj.
+- Bumped packages: ASP.NET Core / EF Core / Identity 11.0.0, Npgsql EF 11.0.0, Http.Resilience / ServiceDiscovery 11.0.1, OpenTelemetry 1.21.0, Aspire AppHost SDK + Hosting.PostgreSQL 17.0.0. Added Aspire.Hosting.JavaScript 17.0.0.
+- AppHost now adds a Postgres data volume, a secret `jwt-key` parameter (passed as `Jwt__Key`), an API `/health` check, and the Angular `frontend` resource.
+- The API applies EF migrations on startup in Development and adds a dev CORS policy (`Cors:AllowedOrigins`).
+- Kept all settings in `appsettings.json` (connection string, JWT key, new `Cors:AllowedOrigins`). `appsettings.Development.json` is unchanged. Each environment overrides values through environment variables or the CI/CD pipeline (for example `ConnectionStrings__FlashcardDb`, `Jwt__Key`, `Cors__AllowedOrigins__0`).
+- Not built locally: the .NET SDK is not installed on this machine.
+
 ## 2026-08-22
 - Created initial back-end plan (`plans/back-end/plan.md`) covering solution structure, domain model, EF Core/PostgreSQL setup, JWT authentication, CRUD API endpoints (Categories, Flashcards, Study mode, Learning Plans), and Aspire orchestration for local development.
 - No implementation performed yet — planning only, as part of the 3-day build-out plan (Day 1 scope).
@@ -96,3 +107,22 @@
 - Split the API service abstractions into one interface file per service under `backend/src/EnglishFlashcard.Api/Interfaces/`.
 - Updated API service implementations to use explicit variable types and braces for conditional logic; API build remains successful.
 - Applied the same explicit-type and braced-conditional style to all API controllers.
+
+## 2026-12-02
+- Re-planned the product from a flashcard app to an English self-learning app (docs only, no code changes). Added `plans/roadmap.md` (modules and Phases 0–5) and `plans/back-end/database.md` (target schema: `UserProfile`, `FlashcardReviewState`/`FlashcardReviewLog`, Course/Unit/Lesson, Exercise/Question/Attempt, typed `LearningPlanItem`, `StudyActivity`, plus migration strategy).
+- Rewrote `plans/back-end/plan.md`: endpoints, services and service tests per module and phase. Fixed the stale .NET 10 reference to .NET 11.
+- Clarified that all course content is created by the user. Migrations and images never seed learning content, so the app can be self-hosted or deployed to any platform with an empty database. Updated the roadmap, database design, back-end plan, README and AGENTS.md.
+
+## 2026-12-03
+- Generalized the product from an English self-learning app to a subject-agnostic, self-hostable learning platform (docs only). `database.md`: added `CardType` (custom fields, jsonb) with `Flashcard.CardTypeId`/`FieldValues`, user-defined `Tag` and `Level` (replacing `CefrLevel` and dropping `PartOfSpeech`/`ExampleSentence`/`Pronunciation`), generic `UserProfile` preferences, `User.Role`, and Phase 5 sharing (`Visibility`, `ShareSlug`, `CopiedFromId`), `ContentReport`, `InstanceSettings`, `InviteCode`, plus the Basic card type data migration.
+- `plan.md`: customization, sharing, instance and admin endpoints and services; role-based auth with first-user admin; updated service tests and sequencing. Roadmap rewritten with local self-host and online modes; README and AGENTS.md updated.
+
+## 2026-12-05
+- Design-risk fixes from the architecture review (docs only, planned for implementation next week):
+  - Roadmap: only Phase 1 is committed; Phases 2–5 are tentative and re-planned at the end of each phase; Phase 5 to be split.
+  - `LearningPlanItem` uses `ItemType` + `TargetId` (no FK, unique `(LearningPlanId, ItemType, TargetId)`) instead of five nullable FKs + check constraint; services delete plan items when a target is deleted.
+  - Added `Flashcard.OwnerUserId` (denormalized from the deck) with its Phase 1 data migration.
+  - Spaced repetition behind `ISpacedRepetitionScheduler` (SM-2 first); `FlashcardReviewLog` gains `ElapsedDays`, `DurationMs`, `Scheduler` so FSRS can be added without reworking history.
+  - Migrations: one per feature step instead of one per phase; merged migrations are never edited; data moves in separate migrations.
+  - Admin bootstrap: `Instance__AdminEmail`; first-user-admin only on non-Open instances or with a logged one-time setup code.
+- Testing plan (docs only): three backend test layers — unit tests (pure logic, no DB), service tests (Testcontainers PostgreSQL), and API E2E tests (`WebApplicationFactory` + Testcontainers, checked-in OpenAPI). Added CI and coverage targets; Phase 1 starts with the test projects. Updated the AGENTS.md Testing section.

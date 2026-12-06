@@ -44,12 +44,23 @@ var connectionString = builder.Configuration.GetConnectionString("FlashcardDb")
     ?? throw new InvalidOperationException("Connection string 'FlashcardDb' was not found.");
 builder.Services.AddDbContext<FlashcardDbContext>(options => options.UseNpgsql(connectionString));
 
+const string DevCorsPolicy = "DevFrontend";
+builder.Services.AddCors(options => options.AddPolicy(DevCorsPolicy, policy =>
+    policy.WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? ["http://localhost:4200"])
+        .AllowAnyHeader()
+        .AllowAnyMethod()));
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.UseCors(DevCorsPolicy);
+
+    // Apply pending EF Core migrations so the Aspire-provisioned database is ready on startup.
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<FlashcardDbContext>().Database.MigrateAsync();
 }
 app.MapDefaultEndpoints();
 
@@ -58,4 +69,4 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-app.Run();
+await app.RunAsync();

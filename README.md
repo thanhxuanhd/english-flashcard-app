@@ -1,21 +1,33 @@
-# English Flashcard App
+# Self-Learning Platform
 
-English Flashcard App is a web application for learning English with flashcards, categories, and learning plans. It consists of an Angular frontend, an ASP.NET Core backend, and PostgreSQL for data storage.
+A self-hostable web platform for learning any subject on your own: languages, programming, exam prep, anything. You build your own curriculum, shape it to your subject, and study it:
+
+- **Flashcards:** decks of cards built from your own card types (custom fields), optional meanings in several languages, private notes, tags, levels, and spaced-repetition review.
+- **Courses & lessons:** courses split into units and Markdown lessons, with linked flashcards and progress tracking.
+- **Exercises & quizzes:** auto-graded multiple choice, true/false, fill-in-the-blank, ordering and matching questions.
+- **Learning plans:** plans that mix decks, lessons, courses and exercises, with due dates and a daily goal.
+- **Dashboard:** today's tasks, streaks, XP and study time.
+- **Sharing:** keep content private, or share a deck, course or exercise by link or in the public library so others can copy it.
+- **Customization:** instance name, logo, colors and registration mode for the admin; theme, UI language and study settings for every user.
+
+All learning content is created by you. The app ships with no built-in courses or decks, so you can self-host it locally (Docker Compose) or run it online (Azure, Kubernetes, AWS).
+
+It consists of an Angular frontend, an ASP.NET Core backend, and PostgreSQL for data storage. Flashcards exist today; the other modules are planned. See [plans/roadmap.md](plans/roadmap.md) for the phases and [plans/back-end/database.md](plans/back-end/database.md) for the database design.
 
 ## Tech stack
 
-- **Frontend:** Angular 22 with Tailwind CSS
-- **Backend:** ASP.NET Core on .NET 10
+- **Frontend:** Angular 22.3 with Tailwind CSS
+- **Backend:** ASP.NET Core on .NET 11
 - **Data access:** Entity Framework Core
 - **Database:** PostgreSQL 16
-- **Orchestration:** .NET Aspire
+- **Orchestration:** Aspire 17 (AppHost runs Postgres, API and frontend)
 - **Local infrastructure:** Docker Compose
 
 ## Running the project
 
 ### Prerequisites
 
-- .NET 10 SDK
+- .NET 11 SDK
 - Node.js and npm
 - Docker
 
@@ -46,7 +58,17 @@ After PostgreSQL is healthy, run the current Entity Framework Core migrations fr
      --startup-project backend/src/EnglishFlashcard.Api/EnglishFlashcard.Api.csproj
    ```
 
-The command uses the `ConnectionStrings:FlashcardDb` setting in `backend/src/EnglishFlashcard.Api/appsettings.json`.
+The command uses the `ConnectionStrings:FlashcardDb` setting in `backend/src/EnglishFlashcard.Api/appsettings.Development.json`.
+
+### Run everything with Aspire (recommended)
+
+```bash
+cd backend/src/EnglishFlashcard.AppHost
+dotnet user-secrets set "Parameters:jwt-key" "<long random secret>"
+dotnet run   # or: aspire run
+```
+
+The AppHost starts PostgreSQL (+ pgAdmin), applies EF migrations through the API, runs the API, and runs the Angular dev server (`/api` is proxied to the API). Open the Aspire dashboard link from the console.
 
 ### Start the backend
 

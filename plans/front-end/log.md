@@ -1,5 +1,12 @@
 # Front-End Change Log
 
+## 2026-11-30
+- Planned Playwright end-to-end automation tests in `plans/front-end/plan.md`, and added a Testing section to `AGENTS.md`. Planning only, no code yet.
+- Upgraded Angular 22.1 → 22.3 (framework, build, CLI and compiler-cli) and regenerated `package-lock.json`. The production build passes.
+- Added `proxy.conf.js` (wired in `angular.json` serve options) to forward `/api` to the Aspire-discovered API URL.
+- `npm start` now runs `ng serve --port ${PORT:-4200}` so Aspire can assign the port.
+- The scaffold test `app.spec.ts > should render title` was already failing before this change; it is not fixed here.
+
 ## 2026-08-24
 - Restyled `features/flashcards/flashcard-form.ts` and `features/learning-plans/learning-plan-detail.html` to use the glass surfaces, design tokens, responsive spacing, typography, and Material Symbol treatment established by `features/flashcards/flashcard-list.html`.
 - Preserved all existing form fields, Angular bindings, validation, signals, status logic, and actions; the change is visual only.
@@ -24,3 +31,13 @@
 - Introduced a shared feature layout component at `frontend/src/app/shared/layouts/feature-layout.ts` that applies `app-header` and `app-footer` once for all non-auth feature routes.
 - Refactored routing in `frontend/src/app/app.routes.ts` so `auth` is excluded from the shared header/footer layout, while categories/flashcards/study/learning-plans are routed as children under the layout.
 - Simplified `frontend/src/app/app.html` to a root `router-outlet` and moved auth-specific centered page shell classes into `frontend/src/app/features/auth/auth.html` so auth keeps its dedicated layout without duplicating shared feature shell code.
+
+## 2026-12-02
+- Re-planned the frontend for the self-learning app (docs only). `plans/front-end/plan.md` now covers the dashboard, profile, Vocabulary group, courses, exercises and generalized learning plans, the new route layout with redirects from old routes, and Playwright specs per phase.
+- Added a "User-created content" section: no built-in content, empty states with create actions, and a getting-started checklist on the dashboard.
+
+## 2026-12-03
+- Generalized the frontend plan for the subject-agnostic platform (docs only): Vocabulary → Flashcards (`/flashcards`), dynamic flashcard form from card types, `settings` feature (preferences, card types, tags and levels), instance branding via `/api/instance` and CSS variables, `shared` (share dialog, public library, copy) and `admin` features, new routes and Playwright specs.
+
+## 2026-12-05
+- Testing plan (docs only): Vitest unit/component tests (services with `HttpTestingController`, components with `TestBed`, guards, interceptors, pipes) plus Playwright E2E in two modes (mocked API and full stack), cross-browser/mobile nightly, axe accessibility checks, and CI.
